@@ -5,37 +5,100 @@ import model.Order;
 import java.util.ArrayList;
 
 public class CafeManager {
-    ArrayList<OrderItem> menu = new ArrayList<>();
-    ArrayList<Order> orders = new ArrayList<>();
+    private ArrayList<OrderItem> menu;
+    private ArrayList<Order> orders;
 
-    public boolean hasThisIdItem(String itemId){
-        if(itemId == null) return false;
-        for(int i = 0; i < menu.size(); i++){
-            OrderItem current = menu.get(i);
-            if(current != null && current.getItemId() != null && current.getItemId().equalsIgnoreCase(itemId)){
-                return true;
-            }
-        }
-        return false;
+    public CafeManager(){
+        this.menu = new ArrayList<>();
+        this.orders = new ArrayList<>();
     }
 
-    public boolean addMenuItem(OrderItem item){
-        if(item == null || item.getItemId()== null) return false;
-        if(hasThisIdItem(item.getItemId())){
+    public OrderItem findItemById(String idToFind){
+        if(idToFind == null || idToFind.isBlank()){
+            return null;
+        }
+        String targetId = idToFind.trim();
+        for(OrderItem item : menu){
+            if(targetId.equals(item.getItemId())){
+                return item;
+            }
+        }
+        return null;
+    }
+
+    public boolean addMenuItem(OrderItem newItem){
+        if(newItem == null){
+            throw new IllegalArgumentException("Menu item cannot be null!");
+        }
+        if(findItemById(newItem.getItemId()) != null){
             return false;
         }
-        menu.add(item);
+        menu.add(newItem);
         return true;
     }
 
-    public ArrayList<OrderItem> getItemByCategory(String category){
-        ArrayList<OrderItem> result = new ArrayList<>();
-        for(int i = 0; i < menu.size(); i++){
-            if(menu.get(i).getCategory().equalsIgnoreCase(category)) {
-                result.add(menu.get(i));
+    public ArrayList<OrderItem> getMenuItemsByCategory(String category){
+        ArrayList<OrderItem> copy = new ArrayList<>();
+        if(category == null || category.isBlank()){
+            return copy;
+        }
+        String targetCategory = category.trim();
+        for(OrderItem item : menu){
+            if(targetCategory.equalsIgnoreCase(item.getCategory())){
+                copy.add(item);
             }
         }
-        return result;
+        return copy;
     }
 
+    public boolean setItemAvailability(String itemId, boolean available){
+        if(itemId == null || itemId.isBlank()){
+            throw new IllegalArgumentException("ItemId cannot be null or blank!");
+        }
+        OrderItem target = findItemById(itemId);
+        if(target == null){
+            return false;
+        }
+        target.setAvailable(available);
+        return true;
+    }
+
+    public Order findOrderById(int orderId){
+        if(orderId <= 0){
+            throw new IllegalArgumentException("Order id must be positive!");
+        }
+        for(Order order : orders){
+            if(orderId == order.getOrderId()){
+                return order;
+            }
+        }
+        return null;
+    }
+
+    public boolean createOrder(int orderId, String customerName){
+        if(orderId <= 0 || customerName == null || customerName.isBlank()){
+            throw new IllegalArgumentException("You must provide valid data!");
+        }
+        if(findOrderById(orderId) != null){
+            return false;
+        }
+        orders.add(new Order(orderId, customerName));
+        return true;
+    }
+
+    public boolean addItemToOrder(int orderId, String itemId){
+        if(orderId <= 0 || itemId == null || itemId.isBlank()){
+            throw new IllegalArgumentException("You must provide valid data!");
+        }
+        Order order = findOrderById(orderId);
+        if(order == null){
+            return false;
+        }
+        OrderItem item = findItemById(itemId);
+        if(item == null){
+            return false;
+        }
+        order.addItem(item);
+        return true;
+    }
 }

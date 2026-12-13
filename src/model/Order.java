@@ -8,16 +8,26 @@ public class Order{
     private String status;
 
     public Order(int  orderId, String customerName){
-        this.orderId = orderId;
-        this.customerName = customerName;
+        setOrderId(orderId);
+        setCustomerName(customerName);
         this.items = new ArrayList<>();
         this.status = "NEW";
     }
 
-    public void setOrderId(int orderId){ this.orderId = orderId; }
+    public void setOrderId(int orderId){
+        if(orderId <= 0){
+            throw new IllegalArgumentException("Order Id must be a positive number");
+        }
+        this.orderId = orderId;
+    }
     public int getOrderId(){ return this.orderId; }
 
-    public void setCustomerName(String customerName){ this.customerName = customerName; }
+    public void setCustomerName(String customerName){
+        if(customerName == null || customerName.isBlank()){
+            throw new IllegalArgumentException("Customer Name cannot be null or blank");
+        }
+        this.customerName = customerName.trim();
+    }
     public String getCustomerName(){ return this.customerName; }
 
     public ArrayList<OrderItem> getItems(){
@@ -26,43 +36,83 @@ public class Order{
     public void setItems(ArrayList<OrderItem> items){
         if(items == null){
             this.items = new ArrayList<>();
-        } else {
-            this.items = new ArrayList<>(items);
+            return;
         }
+        ArrayList<OrderItem> copy = new ArrayList<>();
+        for(OrderItem item : items){
+            if(item == null){
+                throw new IllegalArgumentException("Order items list cannot contain null");
+            }
+            copy.add(item);
+        }
+        this.items = copy;
     }
 
-    public void setStatus(String status){ this.status = status; }
+    public void setStatus(String status){
+        if(status == null){
+            throw new IllegalArgumentException("Status cannot be null");
+        }
+        String normalized = status.trim().toUpperCase();
+        if(!normalized.equals("NEW") &&
+                !normalized.equals("PREPARING") &&
+                !normalized.equals("PREPARED")){
+            throw new IllegalArgumentException("Status can be only 'NEW', 'PREPARING' or 'PREPARED'");
+        }
+        this.status = normalized;
+    }
     public String getStatus(){ return this.status; }
 
-    public void addItem(OrderItem item){
-        if(item == null || !item.getAvailable()) return;
-        items.add(item);
+
+    public void addItem(OrderItem newItem){
+        if("PREPARED".equals(this.status)){
+            throw new IllegalStateException("Cannot add items to a PREPARED order");
+        }
+        if(newItem == null){
+            throw new IllegalArgumentException("Item cannot be null");
+        }
+        if(!newItem.isAvailable()){
+            throw new IllegalArgumentException("Item is not available");
+        }
+        items.add(newItem);
     }
 
-    public boolean removeItemById(String itemId){
-        if(itemId == null) return false;
-        for(int i = 0; i < items.size(); i++){
-            OrderItem current = items.get(i);
-            if(current.getItemId() != null && current.getItemId().equalsIgnoreCase(itemId)){
+    public void removeItemById(String idToRemove){
+        if("PREPARED".equals(this.status)){
+            throw new IllegalStateException("Cannot remove items from a PREPARED order");
+        }
+        if(idToRemove == null || idToRemove.isBlank()){
+            throw new IllegalArgumentException("Introduce a valid Id to remove");
+        }
+        for(int i = items.size() - 1; i >= 0; i--){
+            if(idToRemove.trim().equalsIgnoreCase(items.get(i).getItemId())){
                 items.remove(i);
-                return true;
             }
         }
-        return false;
     }
 
-    public double calculateTotal() {
-        double sum = 0.0;
-        for (OrderItem item : items) {
-            sum += item.getPrice();
+    public double calculateTotal(){
+        double total = 0.0;
+        for(OrderItem item : items){
+            total += item.getPrice();
         }
-        return sum;
+        return total;
     }
 
     @Override
     public String toString(){
-        return "Order " + orderId + " | Customer: " + customerName + " | Status: "
-                + status + " | Total: " + String.format("%.2f", calculateTotal())
-                + "\nItems:\n" + getItems().toString();
+        StringBuilder sb = new StringBuilder();
+        sb.append("Order ").append(orderId).append(" | Customer: ").append(customerName)
+                .append(" | Status: ").append(status).append(" | Total: ").append(calculateTotal())
+                .append("\nItems:");
+
+        ArrayList<OrderItem> currentItems = getItems();
+        if(currentItems.isEmpty()){
+            sb.append("\n (none)");
+        } else {
+            for(OrderItem item : currentItems){
+                sb.append("\n ").append(item);
+            }
+        }
+        return sb.toString();
     }
 }
