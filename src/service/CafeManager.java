@@ -159,4 +159,37 @@ public class CafeManager {
         }
         return sum;
     }
+
+    public ArrayList<Order> getOrderByStatus(String status){
+        if (status == null || status.isBlank()) {
+            throw new IllegalArgumentException("Status cannot be null or blank!");
+        }
+        String target = status.trim().toUpperCase();
+        if(!target.equals("NEW") && !target.equals("PREPARING") && !target.equals("PREPARED")){
+            throw new IllegalArgumentException("You must provide valid data!");
+        }
+        ArrayList<Order> byStatus = new ArrayList<>();
+        for(Order order : orders){
+            if(target.equals(order.getStatus())){
+               byStatus.add(order);
+            }
+        }
+        return byStatus;
+    }
+
+    public ArrayList<Order> getOrderByCustomer(String customerName){
+        if (customerName == null || customerName.isBlank()) {
+            throw new IllegalArgumentException("You must provide valid data!");
+        }
+        String target = customerName.trim().toUpperCase();
+        ArrayList<Order> byName = new ArrayList<>();
+        for(Order order : orders){
+            if(target.equalsIgnoreCase(order.getCustomerName())){
+                byName.add(order);
+            }
+        }
+        return byName;
+    }
+
+
 }

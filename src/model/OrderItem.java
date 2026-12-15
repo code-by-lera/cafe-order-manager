@@ -58,10 +58,11 @@ public class OrderItem{
     }
 
     @Override
-    public String toString(){
-        return itemId + " | " + name + " | " +  price + "MDL | Category: " + category + " | Available: " + available;
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(itemId).append(" | ").append(name).append(" | ")
+                .append(price).append("MDL | Category: ").append(category)
+                .append(" | Available: ").append(available ? "Yes" : "No");
+        return sb.toString();
     }
 }
-
-//sb.append(item.getItemId()).append(" | ").append(item.getName())
-//                        .append(" | ").append(item.getPrice()).append("MDL | ").append(item.getCategory());
