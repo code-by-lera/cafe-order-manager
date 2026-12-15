@@ -125,6 +125,21 @@ public class Order{
         items.clear();
     }
 
+    public boolean advanceStatus(){
+        if("NEW".equalsIgnoreCase(this.status)){
+            this.status = "PREPARING";
+            return true;
+        }
+        if("PREPARING".equalsIgnoreCase(this.status)){
+            this.status = "PREPARED";
+            return true;
+        }
+        if("PREPARED".equalsIgnoreCase(this.status)){
+            throw new IllegalStateException("The order is already in its final status!");
+        }
+        return false;
+    }
+
     public double calculateTotal(){
         double total = 0.0;
         for(OrderItem item : items){

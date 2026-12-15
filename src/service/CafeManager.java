@@ -101,4 +101,62 @@ public class CafeManager {
         order.addItem(item);
         return true;
     }
+
+    public boolean removeItemFromOrder(int orderId, String itemId){
+        if(orderId <= 0 || itemId == null || itemId.isBlank()){
+            throw new IllegalArgumentException("You must provide valid data!");
+        }
+        Order order = findOrderById(orderId);
+        if(order == null || !order.hasItemById(itemId)){
+            return false;
+        }
+        order.removeItemById(itemId);
+        return true;
+    }
+
+    public boolean advanceOrderStatus(int orderId){
+        if(orderId <=0){
+            throw new IllegalArgumentException("You must provide valid data!");
+        }
+        Order order = findOrderById(orderId);
+        if(order == null){
+            return false;
+        }
+        return order.advanceStatus();
+    }
+
+    public boolean updateItemPrice(String itemId, double newPrice){
+        if(itemId == null || itemId.isBlank()){
+            throw new IllegalArgumentException("Item id cannot be null or blank!");
+        }
+        if(newPrice < 0){
+            throw new IllegalArgumentException("The price cannot be negative!");
+        }
+        OrderItem item = findItemById(itemId);
+        if(item == null){
+            return false;
+        }
+        item.setPrice(newPrice);
+        return true;
+    }
+
+    public ArrayList<OrderItem> getAvailableMenuItems(){
+        ArrayList<OrderItem> availableItems = new ArrayList<>();
+        for(OrderItem item : menu){
+            if(item.isAvailable()){
+                availableItems.add(item);
+            }
+        }
+        return availableItems;
+    }
+
+    public double calculateTotalRevenue(){
+        double sum = 0;
+        for(Order order : orders){
+            if("PREPARED".equalsIgnoreCase(order.getStatus())){
+                sum += order.calculateTotal();
+            }
+        }
+        return sum;
+    }
 }
