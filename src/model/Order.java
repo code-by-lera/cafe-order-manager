@@ -90,6 +90,41 @@ public class Order{
         }
     }
 
+    public boolean hasItemById(String itemId){
+        if(itemId == null || itemId.isBlank()){
+            throw new IllegalArgumentException("ItemId can't be null or blank");
+        }
+        String target = itemId.trim();
+        for(OrderItem item : items){
+            if(item.getItemId().equalsIgnoreCase(target)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //how many times a specific item appears in order
+    public int countItemById(String itemId){
+        if (itemId == null || itemId.isBlank()) {
+            throw new IllegalArgumentException("ItemId cannot be null or blank");
+        }
+        String target = itemId.trim();
+        int count = 0;
+        for(OrderItem item : items){
+            if(item.getItemId().equalsIgnoreCase(target)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public void clearItems(){
+        if("PREPARED".equalsIgnoreCase(this.status)){
+            throw new IllegalArgumentException("You cannot clear a prepared order!");
+        }
+        items.clear();
+    }
+
     public double calculateTotal(){
         double total = 0.0;
         for(OrderItem item : items){
