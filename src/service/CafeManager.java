@@ -1,6 +1,7 @@
 package service;
 import model.OrderItem;
 import model.Order;
+import model.OrderStatus;
 
 import java.util.ArrayList;
 
@@ -153,24 +154,23 @@ public class CafeManager {
     public double calculateTotalRevenue(){
         double sum = 0;
         for(Order order : orders){
-            if("PREPARED".equalsIgnoreCase(order.getStatus())){
+            if(order.getStatus() == OrderStatus.PREPARED){
                 sum += order.calculateTotal();
             }
         }
         return sum;
     }
 
-    public ArrayList<Order> getOrderByStatus(String status){
-        if (status == null || status.isBlank()) {
-            throw new IllegalArgumentException("Status cannot be null or blank!");
+    public ArrayList<Order> getOrderByStatus(OrderStatus status){
+        if (status == null) {
+            throw new IllegalArgumentException("Status cannot be null!");
         }
-        String target = status.trim().toUpperCase();
-        if(!target.equals("NEW") && !target.equals("PREPARING") && !target.equals("PREPARED")){
+        if(status != OrderStatus.NEW && status != OrderStatus.PREPARING && status != OrderStatus.PREPARED){
             throw new IllegalArgumentException("You must provide valid data!");
         }
         ArrayList<Order> byStatus = new ArrayList<>();
         for(Order order : orders){
-            if(target.equals(order.getStatus())){
+            if(status == order.getStatus()){
                byStatus.add(order);
             }
         }
@@ -191,5 +191,13 @@ public class CafeManager {
         return byName;
     }
 
+    /*
+    OrderStatus selectedStatus = switch (choice) {
+        case 1 -> OrderStatus.NEW;
+        case 2 -> OrderStatus.PREPARING;
+        case 3 -> OrderStatus.PREPARED;
+        default -> throw new IllegalArgumentException("Invalid status option: " + choice);
+    };
+    order.setStatus(selectedStatus);*/
 
 }

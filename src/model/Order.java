@@ -5,13 +5,13 @@ public class Order{
     private int orderId;
     private String customerName;
     private ArrayList<OrderItem> items;
-    private String status;
+    private OrderStatus status;
 
     public Order(int  orderId, String customerName){
         setOrderId(orderId);
         setCustomerName(customerName);
         this.items = new ArrayList<>();
-        this.status = "NEW";
+        this.status = OrderStatus.NEW;
     }
 
     public void setOrderId(int orderId){
@@ -48,23 +48,19 @@ public class Order{
         this.items = copy;
     }
 
-    public void setStatus(String status){
-        if(status == null){
+    public void setStatus(OrderStatus status) {
+        if (status == null) {
             throw new IllegalArgumentException("Status cannot be null");
         }
-        String normalized = status.trim().toUpperCase();
-        if(!normalized.equals("NEW") &&
-                !normalized.equals("PREPARING") &&
-                !normalized.equals("PREPARED")){
-            throw new IllegalArgumentException("Status can be only 'NEW', 'PREPARING' or 'PREPARED'");
-        }
-        this.status = normalized;
+        this.status = status;
     }
-    public String getStatus(){ return this.status; }
+    public OrderStatus getStatus() {
+        return this.status;
+    }
 
 
     public void addItem(OrderItem newItem){
-        if("PREPARED".equals(this.status)){
+        if(this.status == OrderStatus.PREPARED){
             throw new IllegalStateException("Cannot add items to a PREPARED order");
         }
         if(newItem == null){
@@ -77,7 +73,7 @@ public class Order{
     }
 
     public void removeItemById(String idToRemove){
-        if("PREPARED".equals(this.status)){
+        if(this.status == OrderStatus.PREPARED){
             throw new IllegalStateException("Cannot remove items from a PREPARED order");
         }
         if(idToRemove == null || idToRemove.isBlank()){
@@ -119,22 +115,22 @@ public class Order{
     }
 
     public void clearItems(){
-        if("PREPARED".equalsIgnoreCase(this.status)){
+        if(this.status == OrderStatus.PREPARED){
             throw new IllegalArgumentException("You cannot clear a prepared order!");
         }
         items.clear();
     }
 
     public boolean advanceStatus(){
-        if("NEW".equalsIgnoreCase(this.status)){
-            this.status = "PREPARING";
+        if(this.status == OrderStatus.NEW){
+            this.status = OrderStatus.PREPARING;
             return true;
         }
-        if("PREPARING".equalsIgnoreCase(this.status)){
-            this.status = "PREPARED";
+        if(this.status == OrderStatus.PREPARING){
+            this.status = OrderStatus.PREPARED;
             return true;
         }
-        if("PREPARED".equalsIgnoreCase(this.status)){
+        if(this.status == OrderStatus.PREPARED){
             throw new IllegalStateException("The order is already in its final status!");
         }
         return false;
