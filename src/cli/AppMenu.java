@@ -10,11 +10,11 @@ import java.util.Scanner;
 
 public class AppMenu {
     private final CafeManager manager;
-    private final Scanner scanner;
+    private final Read read;
 
     public AppMenu() {
         this.manager = new CafeManager();
-        this.scanner = new Scanner(System.in);
+        this.read = new Read();
     }
 
     public static void printMainMenu() {
@@ -23,57 +23,22 @@ public class AppMenu {
         System.out.println("============================");
         System.out.println("=   1. Menu management     =");
         System.out.println("=   2. Order management    =");
-        System.out.println("=   3. Search & Filters    =");
-        System.out.println("=   4. Reports             =");
+        System.out.println("=   3. Reports/Export      =");
         System.out.println("=   0. Exit                =");
         System.out.println("============================");
     }
 
-    public int readInt(String message){
-        while(true) {
-            System.out.print(message);
-            String line = scanner.nextLine().trim();
-            try {
-                return Integer.parseInt(line);
-            } catch (NumberFormatException e) {
-                System.out.println("Please enter a number.");
-            }
-        }
-    }
 
-    public double readDouble(String message){
-        while(true) {
-            System.out.print(message);
-            String line = scanner.nextLine().trim();
-            try {
-                return Double.parseDouble(line);
-            } catch (NumberFormatException e) {
-                System.out.println("Please enter a number.");
-            }
-        }
-    }
-
-    public String readString(String message) {
-        System.out.print(message);
-        return scanner.nextLine();
-    }
-
-    public boolean readYesNo(String message){
-        System.out.print(message);
-        String line = scanner.nextLine().trim();
-        return line.equalsIgnoreCase("y");
-    }
 
     public void start(){
         boolean running = true;
         while(running) {
             printMainMenu();
-            int option = readInt("Choose an option: ");
+            int option = read.readInt("Choose an option: ");
             switch (option) {
                 case 1 -> menuManagement();
                 case 2 -> orderManagement();
-                case 3 -> searchManagement();
-                case 4 -> reportManagement();
+                case 3 -> reportManagement();
                 case 0 -> {
                     running = false;
                     System.out.println("---- SYSTEM EXIT ----");
@@ -81,9 +46,9 @@ public class AppMenu {
                 default -> System.out.println("Invalid option. Try again!");
             }
         }
-        scanner.close();
     }
 
+    // Option 1 - Menu Management
     private void menuManagement() {
         boolean back = false;
         while (!back) {
@@ -96,7 +61,7 @@ public class AppMenu {
             System.out.println("5. Set item availability");
             System.out.println("6. Update item price");
             System.out.println("0. Back");
-            int option = readInt("Choose an option: ");
+            int option = read.readInt("Choose an option: ");
             switch (option) {
                 case 1 -> addMenuItem();
                 case 2 -> findItemById();
@@ -112,11 +77,11 @@ public class AppMenu {
 
     private void addMenuItem() {
         try {
-            String id = readString("Item ID: ");
-            String name = readString("Name: ");
-            double price = readDouble("Price: ");
-            String category = readString("Category: ");
-            boolean available = readYesNo("Available now? (y/n): ");
+            String id = read.readString("Item ID: ");
+            String name = read.readString("Name: ");
+            double price = read.readPositiveDouble("Price: ");
+            String category = read.readString("Category: ");
+            boolean available = read.readYesNo("Available now? (y/n): ");
 
             OrderItem item = new OrderItem(id, name, price, category, available);
             if (manager.addMenuItem(item)) {
@@ -130,7 +95,7 @@ public class AppMenu {
     }
 
     public void findItemById(){
-        String id = readString("Item ID: ");
+        String id = read.readString("Item ID: ");
         OrderItem item = manager.findItemById(id);
         if (item == null){
             System.out.println("Item not found.");
@@ -140,7 +105,7 @@ public class AppMenu {
     }
 
     public void showItemsByCategory(){
-        String category = readString("Category: ");
+        String category = read.readString("Category: ");
         ArrayList<OrderItem> items = manager.getMenuItemsByCategory(category);
         if (items.isEmpty()) {
             System.out.println("No items found.");
@@ -163,8 +128,8 @@ public class AppMenu {
     }
 
     public void setItemAvailability(){
-        String id = readString("Item ID: ");
-        boolean available = readYesNo("Available? (y/n): ");
+        String id = read.readString("Item ID: ");
+        boolean available = read.readYesNo("Available? (y/n): ");
         boolean result = manager.setItemAvailability(id, available);
         if(result){
             System.out.println("Updated successfully!");
@@ -174,8 +139,8 @@ public class AppMenu {
     }
 
     public void updateItemPrice(){
-        String id = readString("Item ID: ");
-        double price = readDouble("Price: ");
+        String id = read.readString("Item ID: ");
+        double price = read.readPositiveDouble("Price: ");
         boolean result = manager.updateItemPrice(id, price);
         if(result){
             System.out.println("Updated successfully!");
@@ -184,7 +149,7 @@ public class AppMenu {
         }
     }
 
-
+    // Option 2 - Order Management
     public void orderManagement(){
         boolean back = false;
         while (!back) {
@@ -195,14 +160,18 @@ public class AppMenu {
             System.out.println("3. Remove item from order");
             System.out.println("4. Advance order status");
             System.out.println("5. Show order details");
+            System.out.println("6. Show orders by customer name");
+            System.out.println("7. Show orders by status");
             System.out.println("0. Back");
-            int option = readInt("Choose an option: ");
+            int option = read.readInt("Choose an option: ");
             switch (option) {
                 case 1 -> createOrder();
                 case 2 -> addItemToOrder();
                 case 3 -> removeItemFromOrder();
                 case 4 -> advanceOrderStatus();
-                case 5 -> showOrderDetailes();
+                case 5 -> showOrderDetails();
+                case 6 -> showOrderByCustomer();
+                case 7 -> showOrderByStatus();
                 case 0 -> back = true;
                 default -> System.out.println("Invalid option, try again.");
             }
@@ -210,8 +179,8 @@ public class AppMenu {
     }
 
     public void createOrder(){
-        int id = readInt("Order ID:");
-        String name = readString("Customer name: ");
+        int id = read.readPositiveInt("Order ID:");
+        String name = read.readString("Customer name: ");
         boolean result = manager.createOrder(id, name);
         if(result){
             System.out.println("Created successfully!");
@@ -221,48 +190,82 @@ public class AppMenu {
     }
 
     public void addItemToOrder(){
-        int orderId = readInt("Order ID:");
-        String itemId = readString("Item ID: ");
-        boolean result = manager.addItemToOrder(orderId, itemId);
-        if(result){
-            System.out.println("Added successfully!");
-        } else {
-            System.out.println("Error occurred.");
+        int orderId = read.readPositiveInt("Order ID: ");
+        String itemId = read.readString("Item ID: ");
+        try {
+            boolean result = manager.addItemToOrder(orderId, itemId);
+            if(result){
+                System.out.println("Added successfully!");
+            } else {
+                System.out.println("Order or item not found.");
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
     public void removeItemFromOrder(){
-        int orderId = readInt("Order ID:");
-        String itemId = readString("Item ID: ");
-        boolean result = manager.removeItemFromOrder(orderId, itemId);
-        if(result){
-            System.out.println("Removed successfully!");
-        } else {
-            System.out.println("Error occurred.");
+        int orderId = read.readPositiveInt("Order ID:");
+        String itemId = read.readString("Item ID: ");
+        try {
+            boolean result = manager.removeItemFromOrder(orderId, itemId);
+            if (result) {
+                System.out.println("Removed successfully!");
+            } else {
+                System.out.println("Error occurred.");
+            }
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
     public void advanceOrderStatus(){
-        int orderId = readInt("Order ID:");
-        boolean result = manager.advanceOrderStatus(orderId);
-        if(result){
-            System.out.println("Advanced successfully!");
-        } else {
-            System.out.println("Error occurred.");
+        int orderId = read.readPositiveInt("Order ID:");
+        try {
+            boolean result = manager.advanceOrderStatus(orderId);
+            if (result) {
+                System.out.println("Advanced successfully!");
+            } else {
+                System.out.println("Error occurred.");
+            }
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
-    public void showOrderDetailes(){
-        int orderId = readInt("Order ID:");
+    public void showOrderDetails(){
+        int orderId = read.readPositiveInt("Order ID:");
         Order order = manager.findOrderById(orderId);
         System.out.println("Order " + orderId + " details:");
         System.out.println(order);
     }
 
-    public void searchManagement(){
-
+    public void showOrderByCustomer(){
+        String name = read.readString("Customer name: ");
+        ArrayList<Order> orders = manager.getOrderByCustomer(name);
+        for(Order order : orders){
+            System.out.println(order);
+        }
     }
 
+    public void showOrderByStatus(){
+        String input = read.readString("Status (NEW/PREPARING/PREPARED): ");
+        try {
+            OrderStatus status = OrderStatus.valueOf(input.toUpperCase());
+            ArrayList<Order> orders = manager.getOrderByStatus(status);
+            if (orders.isEmpty()) {
+                System.out.println("No orders found.");
+            } else {
+                for (Order order : orders) {
+                    System.out.println(order);
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid status provided.");
+        }
+    }
+
+    // Option 3 - Report Management
     public void reportManagement(){
 
     }
