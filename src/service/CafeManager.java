@@ -191,13 +191,11 @@ public class CafeManager {
         return byName;
     }
 
-    /*
-    OrderStatus selectedStatus = switch (choice) {
-        case 1 -> OrderStatus.NEW;
-        case 2 -> OrderStatus.PREPARING;
-        case 3 -> OrderStatus.PREPARED;
-        default -> throw new IllegalArgumentException("Invalid status option: " + choice);
-    };
-    order.setStatus(selectedStatus);*/
+    public ArrayList<OrderItem> getAllMenuItems(){
+        return new ArrayList<>(menu);
+    }
 
+    public ArrayList<Order> getAllOrders(){
+        return new ArrayList<>(orders);
+    }
 }
