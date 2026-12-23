@@ -4,16 +4,21 @@ import model.Order;
 import model.OrderItem;
 import service.CafeManager;
 import model.OrderStatus;
+import service.FileExporter;
+import service.ReportService;
 
 import java.util.ArrayList;
-import java.util.Scanner;
 
 public class AppMenu {
     private final CafeManager manager;
+    private final ReportService reportService;
+    private final FileExporter exporter;
     private final Read read;
 
-    public AppMenu() {
-        this.manager = new CafeManager();
+    public AppMenu(CafeManager manager, ReportService reportService, FileExporter exporter) {
+        this.manager = manager;
+        this.reportService = reportService;
+        this.exporter = exporter;
         this.read = new Read();
     }
 
@@ -27,8 +32,6 @@ public class AppMenu {
         System.out.println("=   0. Exit                =");
         System.out.println("============================");
     }
-
-
 
     public void start(){
         boolean running = true;
@@ -267,6 +270,52 @@ public class AppMenu {
 
     // Option 3 - Report Management
     public void reportManagement(){
+        boolean back = false;
+        while (!back) {
+            System.out.println();
+            System.out.println("--- REPORT MANAGEMENT ---");
+            System.out.println("1. Menu Report");
+            System.out.println("2. Order Report");
+            System.out.println("3. Summary Report");
+            System.out.println("0. Back");
+            int option = read.readInt("Choose an option: ");
+            switch (option) {
+                case 1 -> exportMenu();
+                case 2 -> exportOrders();
+                case 3 -> exportSummary();
+                case 0 -> back = true;
+                default -> System.out.println("Invalid option, try again.");
+            }
+        }
+    }
 
+    public void exportMenu(){
+        String text = reportService.buildMenuReport();
+        String file = exporter.write("menu", text);
+        if (file == null) {
+            System.out.println("Export failed.");
+        } else {
+            System.out.println("Exported to " + file);
+        }
+    }
+
+    public void exportOrders(){
+        String text = reportService.buildOrdersReport();
+        String file = exporter.write("orders", text);
+        if (file == null) {
+            System.out.println("Export failed.");
+        } else {
+            System.out.println("Exported to " + file);
+        }
+    }
+
+    public void exportSummary(){
+        String text = reportService.buildSummaryReport();
+        String file = exporter.write("summary", text);
+        if (file == null) {
+            System.out.println("Export failed.");
+        } else {
+            System.out.println("Exported to " + file);
+        }
     }
 }
