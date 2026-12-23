@@ -1,0 +1,12 @@
+======================================================
+ CAFE MANAGER - SUMMARY
+ Generated: 2026-12-23 10:55:04
+======================================================
+
+Orders by status
+  NEW:        2
+  PREPARING:  2
+  PREPARED:   3
+  TOTAL:      7
+
+Revenue (PREPARED orders only): 293.00 MDL

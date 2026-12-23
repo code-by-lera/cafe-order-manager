@@ -1,0 +1,42 @@
+======================================================
+ CAFE MANAGER - ORDERS REPORT
+ Generated: 2026-12-23 10:55:03
+======================================================
+
+Order #1 | Customer: Ana | Status: PREPARING
+  C1    Espresso        25.00 MDL
+  D1    Cheesecake      55.00 MDL
+  Total: 80.00 MDL
+------------------------------------------------------
+Order #2 | Customer: Mihai | Status: PREPARED
+  C2    Latte           40.00 MDL
+  C2    Latte           40.00 MDL
+  D1    Cheesecake      55.00 MDL
+  Total: 135.00 MDL
+------------------------------------------------------
+Order #3 | Customer: Elena | Status: NEW
+  C1    Espresso        25.00 MDL
+  B2    Lemonade        27.00 MDL
+  Total: 52.00 MDL
+------------------------------------------------------
+Order #4 | Customer: Ana | Status: PREPARED
+  C3    Cappuccino      38.00 MDL
+  D3    Croissant       28.00 MDL
+  Total: 66.00 MDL
+------------------------------------------------------
+Order #5 | Customer: Victor | Status: PREPARED
+  S1    Sandwich        60.00 MDL
+  B1    Orange Juice    32.00 MDL
+  Total: 92.00 MDL
+------------------------------------------------------
+Order #6 | Customer: Maria | Status: PREPARING
+  S2    Caesar Salad    75.00 MDL
+  T1    Green Tea       22.00 MDL
+  D4    Chocolate Fo    65.00 MDL
+  Total: 162.00 MDL
+------------------------------------------------------
+Order #7 | Customer: Ion | Status: NEW
+  (no items)
+  Total: 0.00 MDL
+------------------------------------------------------
+Total orders: 7

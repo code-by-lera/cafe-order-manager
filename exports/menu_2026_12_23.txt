@@ -1,0 +1,23 @@
+======================================================
+ CAFE MANAGER - MENU REPORT
+ Generated: 2026-12-23 10:54:53
+======================================================
+
+ID    Name         Category    Price (MDL)  Available
+------------------------------------------------------
+C1    Espresso     Coffee            25.00  Yes
+C2    Latte        Coffee            40.00  Yes
+C3    Cappuccino   Coffee            38.00  Yes
+C4    Americano    Coffee            30.00  Yes
+T1    Green Tea    Tea               22.00  Yes
+T2    Black Tea    Tea               20.00  Yes
+D1    Cheesecake   Dessert           55.00  Yes
+D2    Brownie      Dessert           35.00  No
+D3    Croissant    Bakery            28.00  Yes
+D4    Chocolate Fo Dessert           65.00  Yes
+S1    Sandwich     Food              60.00  Yes
+S2    Caesar Salad Food              75.00  Yes
+B1    Orange Juice Drinks            32.00  Yes
+B2    Lemonade     Drinks            27.00  Yes
+------------------------------------------------------
+Total items: 14 | Available: 13 | Unavailable: 1
