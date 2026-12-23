@@ -1,5 +1,6 @@
 package service;
 
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -16,6 +17,11 @@ public class FileExporter {
         }
         if (content == null) {
             throw new IllegalArgumentException("Content cannot be null!");
+        }
+
+        File dir = new File(FOLDER);
+        if (!dir.exists()) {
+            dir.mkdirs();
         }
 
         String path = FOLDER + "/" + buildFileName(type.trim());
