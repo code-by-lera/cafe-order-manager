@@ -2,10 +2,12 @@ package cli;
 
 import model.Order;
 import model.OrderItem;
+import model.Review;
 import service.CafeManager;
 import model.OrderStatus;
 import service.FileExporter;
 import service.ReportService;
+import service.ReviewManager;
 
 import java.util.ArrayList;
 
@@ -13,12 +15,14 @@ public class AppMenu {
     private final CafeManager manager;
     private final ReportService reportService;
     private final FileExporter exporter;
+    private final ReviewManager reviewManager;
     private final Read read;
 
-    public AppMenu(CafeManager manager, ReportService reportService, FileExporter exporter) {
+    public AppMenu(CafeManager manager, ReportService reportService, FileExporter exporter, ReviewManager reviewManager) {
         this.manager = manager;
         this.reportService = reportService;
         this.exporter = exporter;
+        this.reviewManager = reviewManager;
         this.read = new Read();
     }
 
@@ -29,6 +33,7 @@ public class AppMenu {
         System.out.println("=   1. Menu management     =");
         System.out.println("=   2. Order management    =");
         System.out.println("=   3. Reports/Export      =");
+        System.out.println("=   4. Review              =");
         System.out.println("=   0. Exit                =");
         System.out.println("============================");
     }
@@ -42,6 +47,7 @@ public class AppMenu {
                 case 1 -> menuManagement();
                 case 2 -> orderManagement();
                 case 3 -> reportManagement();
+                case 4 -> reviewManagement();
                 case 0 -> {
                     running = false;
                     System.out.println("---- SYSTEM EXIT ----");
@@ -316,6 +322,91 @@ public class AppMenu {
             System.out.println("Export failed.");
         } else {
             System.out.println("Exported to " + file);
+        }
+    }
+
+    // Option 4 - Review Management
+    public void reviewManagement(){
+        boolean back = false;
+        while (!back) {
+            System.out.println();
+            System.out.println("--- REVIEW MANAGEMENT ---");
+            System.out.println("1. Add review");
+            System.out.println("2. Show all reviews");
+            System.out.println("3. Search review by word");
+            System.out.println("4. Analyze a review");
+            System.out.println("0. Back");
+            int option = read.readInt("Choose an option: ");
+            switch (option) {
+                case 1 -> addReview();
+                case 2 -> showAllReviews();
+                case 3 -> searchByWord();
+                case 4 -> reviewAnalyze();
+                case 0 -> back = true;
+                default -> System.out.println("Invalid option, try again.");
+            }
+        }
+    }
+
+    public void addReview(){
+        String email = read.readString("Email: ");
+        String text = read.readString("Review: ");
+        try{
+            reviewManager.addReview(email, text);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    public void showAllReviews(){
+        ArrayList<Review> list = reviewManager.getReviews();
+        if (list.isEmpty()) {
+            System.out.println("No reviews found!");
+        } else {
+            for (int i = 0; i < list.size(); i++) {
+                System.out.println((i + 1) + ". " + list.get(i).toString());
+            }
+        }
+    }
+
+    public void searchByWord(){
+        String word = read.readString("Word: ");
+        try {
+            ArrayList<Review> matches = reviewManager.searchByWord(word);
+            if(matches.isEmpty()){
+                System.out.println("No reviews containing this word.");
+            } else {
+                for (int i = 0; i < matches.size(); i++) {
+                    System.out.println((i + 1) + ". " + matches.get(i).toString());
+                }
+                System.out.println("Number of matches: " + matches.size());
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    public void reviewAnalyze() {
+        if (reviewManager.getReviews().isEmpty()) {
+            System.out.println("No reviews found!");
+            return;
+        }
+        int number = read.readInt("Review number: ");
+
+        try {
+            String n = reviewManager.getReview(number).getText();
+            System.out.println("Number of characters: " + ReviewManager.countCharacters(n));
+            System.out.println("Number of words: " + ReviewManager.countWords(n));
+            System.out.println("Number of vowels: " + ReviewManager.countVowels(n));
+            System.out.println("Number of digits: " + ReviewManager.countDigits(n));
+            char letter = ReviewManager.frequentLetter(n);
+            if (letter == '?') {
+                System.out.println("Most frequent letter: none");
+            } else {
+                System.out.println("Most frequent letter: " + letter);
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 }

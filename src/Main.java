@@ -3,12 +3,14 @@ import model.OrderItem;
 import service.CafeManager;
 import service.FileExporter;
 import service.ReportService;
+import service.ReviewManager;
 
 import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
         CafeManager manager = new CafeManager();
+        ReviewManager reviewManager = new ReviewManager();
 
         // Test Data
         manager.addMenuItem(new OrderItem("C1", "Espresso", 25, "Coffee", true));
@@ -69,9 +71,20 @@ public class Main {
         // Order 7
         manager.createOrder(7, "Ion");
 
+        reviewManager.addReview("ana@gmail.com", "Great coffee, nice place");
+        reviewManager.addReview("mihai.pop@mail.example.com", "The LATTE was too sweet but the staff was friendly");
+        reviewManager.addReview("elena@yahoo.com", "gREAT cheesecake, will come back in 2027");
+        reviewManager.addReview("victor@gmail.com", "Terrible service. The coffee was cold and the waiter was rude");
+        reviewManager.addReview("maria@outlook.com", "Loved the croissant!!! Best bakery in town, 10/10");
+        reviewManager.addReview("dana@gmail.com", "Wow");
+        reviewManager.addReview("ion@mail.md", "Was it a car or a cat I saw?");
+        reviewManager.addReview("sofia@gmail.com", "   Cozy place,   good   wifi   ");
+        reviewManager.addReview("andrei@yahoo.com", "Espresso 25 MDL, cheesecake 55 MDL, prices are fair");
+        reviewManager.addReview("lina@gmail.com", "Level");
+
         //Start the app
         ReportService reportService = new ReportService(manager);
         FileExporter exporter = new FileExporter();
-        new AppMenu(manager, reportService, exporter).start();
+        new AppMenu(manager, reportService, exporter, reviewManager).start();
     }
 }
